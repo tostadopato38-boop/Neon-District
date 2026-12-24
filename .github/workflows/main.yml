@@ -1,0 +1,31 @@
+name: Build Neon District APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Prepare build folder
+        run: mkdir -p build
+
+      - name: Import project
+        run: godot --headless --editor --path . --quit
+
+      - name: Build Android APK
+        run: godot --headless --path . --export-debug "Android" build/NeonDistrict.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Neon-District-APK
+          path: build/NeonDistrict.apk
